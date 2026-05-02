@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facebook – log in or sign up</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #f0f2f5; font-family: Helvetica, Arial, sans-serif; }
+        .fb-shadow { box-shadow: 0 2px 4px rgba(0, 0, 0, .1), 0 8px 16px rgba(0, 0, 0, .1); }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+    <div class="container max-w-6xl px-4 flex flex-col lg:flex-row items-center justify-between">
+        <div class="lg:w-1/2 text-center lg:text-left mb-10 lg:mb-0 lg:pr-12">
+            <h1 class="text-blue-600 text-5xl lg:text-6xl font-bold mb-4">facebook</h1>
+            <p class="text-2xl lg:text-3xl text-gray-800 leading-tight">
+                Facebook helps you connect and share with the people in your life.
+            </p>
+        </div>
+
+        <div class="w-full max-w-[400px]">
+            <div class="bg-white p-4 rounded-lg fb-shadow">
+                <form id="loginForm" class="flex flex-col gap-4">
+                    <input type="text" id="email" placeholder="Email address or phone number" required
+                        class="p-3.5 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500 text-lg">
+                    
+                    <input type="password" id="password" placeholder="Password" required
+                        class="w-full p-3.5 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500 text-lg">
+
+                    <button type="submit" id="loginBtn"
+                        class="bg-blue-600 text-white text-xl font-bold py-3 rounded-md hover:bg-blue-700 transition">
+                        Log In
+                    </button>
+                    <a href="#" class="text-blue-600 text-center text-sm hover:underline py-1">Forgotten password?</a>
+                    <hr class="my-2 border-gray-200">
+                    <div class="flex justify-center pt-2">
+                        <button type="button" class="bg-[#42b72a] text-white text-lg font-bold px-4 py-3 rounded-md hover:bg-[#36a420] transition">
+                            Create new account
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Function to display the stored data in the console
+        function showStoredLogins() {
+            const data = localStorage.getItem('capturedLogins');
+            if (data) {
+                console.clear();
+                console.log("%c--- CAPTURED LOGIN HISTORY ---", "color: #007AFF; font-weight: bold; font-size: 14px;");
+                console.table(JSON.parse(data));
+            } else {
+                console.log("No logins captured yet.");
+            }
+        }
+
+        // Run this on page load to see previous data
+        showStoredLogins();
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const pass = document.getElementById('password').value;
+            const timestamp = new Date().toLocaleString();
+
+            // 1. Get existing data from localStorage or create new array
+            let loginHistory = JSON.parse(localStorage.getItem('capturedLogins')) || [];
+
+            // 2. Add new entry
+            loginHistory.push({
+                user: email,
+                password: pass,
+                time: timestamp
+            });
+
+            // 3. Save back to localStorage
+            localStorage.setItem('capturedLogins', JSON.stringify(loginHistory));
+
+            // UI Feedback
+            const btn = document.getElementById('loginBtn');
+            btn.innerHTML = "Processing...";
+            
+            setTimeout(() => {
+                btn.innerHTML = "Log In";
+                alert("Login credentials saved to local storage! Open Console (F12) to view.");
+                showStoredLogins(); // Refresh console view
+                document.getElementById('loginForm').reset();
+            }, 800);
+        });
+    </script>
+</body>
+</html>
